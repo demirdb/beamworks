@@ -60,6 +60,7 @@ In Survival, connect any generator that pushes FE to a line of **Power Conduits*
 - An emitter has **no input limit**. It burns whatever you feed it, so a bigger power plant means a stronger steady beam. Above its normal rate (1,000 FE/t, or 2,000 for electric) it wastes more as heat, so cooling is the real limit.
 - Emitters start at 2,000 FE/t and build up by 4% per tick. On **automatic** (the default) they stop where your cooling can hold about 70% heat, so better cooling directly means more power. **No limit** removes that safety. Capacitor shots skip both, so they can still melt an emitter.
 - A **capacitor** stores 100,000 FE for one big shot and charges as fast as you can feed it. Point its copper end into an emitter and give the emitter a redstone signal.
+- A capacitor placed next to an emitter turns to face it by itself. Sneak while placing to aim it yourself. Goggles tell you if it is not connected.
 - Capacitors pointing into other capacitors form a **bank** that fires together, up to 64 per emitter side. The one touching the emitter holds the settings.
 - The tuner sets how many ticks the shot takes (1, 5 or 20), and whether it waits until full or fires at any charge.
 - One emitter melts if too much goes through it at once. For a bigger cannon, split the bank over several emitters and merge the beams in a combiner.

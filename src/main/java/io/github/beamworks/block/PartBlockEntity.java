@@ -245,11 +245,7 @@ public class PartBlockEntity extends KineticBlockEntity {
      */
     private int drainBank(long now) {
         List<PartBlockEntity> bank = bank();
-        if (!discharging && !firesAnytime()) {
-            for (PartBlockEntity cap : bank) {
-                if (cap.energy.stored < cap.energy.getMaxEnergyStored()) return 0;
-            }
-        }
+        if (!discharging && !isReady(bank)) return 0;
         int total = 0;
         for (PartBlockEntity cap : bank) {
             int amount = cap.energy.spend(cap.energy.getMaxEnergyStored() / Optics.RELEASE_TICKS[setting % 3]);
@@ -263,6 +259,12 @@ public class PartBlockEntity extends KineticBlockEntity {
             for (PartBlockEntity cap : bank) cap.discharging = false;
         }
         return total;
+    }
+
+    /** Any charge will do on "fires at any charge"; otherwise the whole bank must be full. */
+    private boolean isReady(List<PartBlockEntity> bank) {
+        if (firesAnytime()) return bank.stream().anyMatch(cap -> cap.energy.stored > 0);
+        return bank.stream().allMatch(cap -> cap.energy.stored >= cap.energy.getMaxEnergyStored());
     }
 
     /** Capacitor setting: release a partly charged shot instead of waiting until full. */
@@ -600,11 +602,46 @@ public class PartBlockEntity extends KineticBlockEntity {
                     : Component.translatable("beamworks.read.tank", tank.getFluid().getHoverName(), tank.getFluidAmount(), tank.getCapacity()).withStyle(ChatFormatting.BLUE));
         }
         if (kind.settings > 1) lines.add(((MutableComponent) describeSetting()).withStyle(ChatFormatting.GRAY));
+        addHints(lines);
         if (beamRecent) {
             lines.add(Component.translatable("beamworks.read.beam", (int) beamPower, String.format(Locale.ROOT, "%.2f", beamWidth)).withStyle(ChatFormatting.GREEN));
             if (beamFocus >= 0) lines.add(Component.translatable("beamworks.read.focus", String.format(Locale.ROOT, "%.1f", beamFocus)).withStyle(ChatFormatting.GREEN));
         }
         return lines;
+    }
+
+    /** Says why a gun is not firing. Works on the client too, because it only looks at neighbouring blocks. */
+    private void addHints(List<Component> lines) {
+        if (level == null) return;
+        if (kind == PartKind.CAPACITOR) {
+            PartBlockEntity target = partAt(worldPosition.relative(facing()));
+            if (target != null && target.kind.isEmitter() && target.kind.energyCapacity > 0) {
+                lines.add(Component.translatable("beamworks.hint.capacitor.emitter").withStyle(ChatFormatting.GREEN));
+            } else if (target != null && target.kind == PartKind.CAPACITOR) {
+                lines.add(Component.translatable("beamworks.hint.capacitor.bank").withStyle(ChatFormatting.GREEN));
+            } else {
+                lines.add(Component.translatable("beamworks.hint.capacitor.nothing").withStyle(ChatFormatting.RED));
+            }
+        } else if (kind.isEmitter()) {
+            if (!level.hasNeighborSignal(worldPosition)) {
+                lines.add(Component.translatable("beamworks.hint.no_signal").withStyle(ChatFormatting.GOLD));
+            }
+            if (kind.energyCapacity == 0) return;
+            int banks = 0;
+            int ready = 0;
+            for (Direction dir : Direction.values()) {
+                if (partAt(worldPosition.relative(dir)) instanceof PartBlockEntity cap && cap.kind == PartKind.CAPACITOR
+                        && cap.facing() == dir.getOpposite()) {
+                    banks++;
+                    if (cap.isReady(cap.bank())) ready++;
+                }
+            }
+            if (banks > 0) {
+                lines.add(Component.translatable("beamworks.hint.banks", ready, banks).withStyle(ready > 0 ? ChatFormatting.GREEN : ChatFormatting.GOLD));
+            } else if (setting % 5 == 3) {
+                lines.add(Component.translatable("beamworks.hint.no_capacitor").withStyle(ChatFormatting.RED));
+            }
+        }
     }
 
     public Component describe() {
