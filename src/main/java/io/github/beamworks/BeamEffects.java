@@ -37,7 +37,7 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 public final class BeamEffects {
     public static final ResourceKey<DamageType> BEAM_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(Beamworks.ID, "beam"));
     public static final TagKey<Block> CONDUCTIVE = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(Beamworks.ID, "conductive"));
-    private static final double DAMAGE_PER_FE = 0.0004;
+    private static final double DAMAGE_PER_FE = 0.0006;
     private static final double ARC_REACH = 5;
 
     private static final Map<ServerLevel, State> STATES = new WeakHashMap<>();

@@ -323,7 +323,7 @@ public class PartBlockEntity extends KineticBlockEntity {
             if (total > 0) {
                 lastInput = total;
                 Beam beam = Beam.emit(type, total * type.efficiencyAt(total));
-                addHeat(total - beam.power());
+                addHeat((total - beam.power()) * Optics.EMITTER_HEAT);
                 noteBeam(beam, now);
                 path = BeamTracer.fire(server, this, facing(), beam, color >= 0 ? color : type.defaultColor);
                 playFireSound(server, now, type, boost > 0);
@@ -388,7 +388,8 @@ public class PartBlockEntity extends KineticBlockEntity {
 
     /** Too hot. Stored energy decides whether this is a puddle or a crater. */
     private void fail(ServerLevel server) {
-        float blast = Optics.blastSize(energy.stored);
+        // An emitter goes up with the energy that was running through it.
+        float blast = Optics.blastSize(kind.isEmitter() ? lastInput : energy.stored);
         energy.stored = 0;
         double x = worldPosition.getX() + 0.5, y = worldPosition.getY() + 0.5, z = worldPosition.getZ() + 0.5;
         server.destroyBlock(worldPosition, false);

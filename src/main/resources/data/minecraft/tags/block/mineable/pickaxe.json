@@ -16,6 +16,7 @@
     "beamworks:gate_mirror",
     "beamworks:water_jacket",
     "beamworks:cooling_fan",
+    "beamworks:power_conduit",
     "beamworks:test_power_cell"
   ]
 }

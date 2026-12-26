@@ -41,7 +41,7 @@ If something fails, the useful parts are the first error lines, or the newest fi
 2. Place a **Crystal Emitter**. It fires the way you were looking.
 3. Give the emitter a redstone signal.
 
-In Survival, connect FE cables from any power mod to emitters, amplifiers and capacitors. Any side works.
+In Survival, connect any generator that pushes FE to a line of **Power Conduits**, and run the line past your emitters, amplifiers and capacitors. Cables from other mods work too.
 
 ## Controls
 
@@ -55,17 +55,31 @@ In Survival, connect FE cables from any power mod to emitters, amplifiers and ca
 
 ## How power works
 
-- FE goes **into** a part from cables and is used only there. Parts do not pass FE to each other, so run a cable to each one that needs it.
+- FE goes **into** a part and is used only there. Parts do not pass FE to each other, so each one that needs power must touch a conduit or cable.
+- **Power Conduits** join up by themselves, store nothing, lose nothing and have no throughput limit. Power is split evenly between everything on the line.
 - An emitter has **no input limit**. It burns whatever you feed it, so a bigger power plant means a stronger steady beam. Above its normal rate (1,000 FE/t, or 2,000 for electric) it wastes more as heat, so cooling is the real limit. The tuner can cap how much it takes.
 - A **capacitor** stores 100,000 FE for one big shot and charges as fast as you can feed it. Point its copper end into an emitter and give the emitter a redstone signal.
 - Capacitors pointing into other capacitors form a **bank** that fires together, up to 64 per emitter side. The one touching the emitter holds the settings.
 - The tuner sets how many ticks the shot takes (1, 5 or 20), and whether it waits until full or fires at any charge.
 - One emitter melts if too much goes through it at once. For a bigger cannon, split the bank over several emitters and merge the beams in a combiner.
 
+## Piping plasma gas and water
+
+Both are normal fluids, so Create's pipes and Mechanical Pumps carry them. No buckets needed.
+
+1. Put a Basin over a lit Blaze Burner with a Mechanical Mixer above it.
+2. Pipe water into the basin, and feed redstone and amethyst shards in with a belt, chute or funnel.
+3. Connect a Fluid Pipe to the basin, add a Mechanical Pump that points away from it, and run the pipe to any side of the Plasma Emitter.
+4. Put a Fluid Tank in the line as a buffer.
+
+One batch makes 1,000 mB, enough for 200,000 FE of beam. Water Jackets are filled the same way.
+
 ## First-contact blasts
 
 The front of a beam explodes when it lands on something it was not touching a moment ago. A steady beam does that once. A chopped beam does it on every pulse.
 
+- Basic beams can just crack stone. Size grows with the cube root of power, so 8 times the power is twice the size.
+- Melting very hard blocks such as obsidian and netherite takes a serious machine. Blasting and melting are separate jobs.
 - **Longer gaps** make bigger blasts, up to about one second.
 - **Wide beams** blast more. **Tightly focused beams** do not explode at all and drill instead.
 - Two beams joining in a combiner on the same tick get a blast bonus, and different types get a larger one.
@@ -76,6 +90,7 @@ The front of a beam explodes when it lands on something it was not touching a mo
 |---|---|
 | Crystal Emitter | Precise, 64 blocks per leg |
 | Electric Emitter | Lightning, 14 blocks per leg, chains to nearby mobs and through metal |
+| Power Conduit | Carries FE between generators and parts |
 | Capacitor | Point it into an emitter. Stores 100,000 FE for one big shot |
 | Amplifier | Adds up to 50% power using its own FE |
 | Focusing Lens | Sharpest at its set distance, weaker elsewhere |
@@ -90,6 +105,8 @@ The front of a beam explodes when it lands on something it was not touching a mo
 | Sonic Emitter | No FE, power comes from RPM. Pushes mobs and breaks glass |
 | Beam Combiner | Merges every beam that enters it and sends it out of the amber side |
 | Gate Mirror | A mirror that lets the beam straight through while it has a redstone signal |
+
+A failing part explodes with the energy inside it, so a full capacitor or an overdriven emitter leaves a crater.
 
 Plasma gas: mix redstone, an amethyst shard and 250 mB of water in a heated Create basin.
 

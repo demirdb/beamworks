@@ -2,6 +2,8 @@ package io.github.beamworks;
 
 import com.simibubi.create.api.stress.BlockStressValues;
 import io.github.beamworks.block.AxisPartBlock;
+import io.github.beamworks.block.ConduitBlock;
+import io.github.beamworks.block.ConduitBlockEntity;
 import io.github.beamworks.block.FacingPartBlock;
 import io.github.beamworks.block.FinsBlock;
 import io.github.beamworks.block.KineticFacingBlock;
@@ -82,6 +84,8 @@ public class Beamworks {
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> PLASMA_FLOWING = FLUIDS.register("flowing_plasma_gas", () -> new BaseFlowingFluid.Flowing(plasmaProperties()));
     public static final DeferredItem<BucketItem> PLASMA_BUCKET = ITEMS.registerItem("plasma_gas_bucket", p -> new BucketItem(plasmaFluid(), p), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1));
 
+    public static final DeferredBlock<ConduitBlock> CONDUIT = BLOCKS.registerBlock("power_conduit", ConduitBlock::new, partProperties());
+    public static final DeferredItem<BlockItem> CONDUIT_ITEM = ITEMS.registerSimpleBlockItem(CONDUIT);
     public static final DeferredBlock<TestPowerBlock> TEST_POWER = BLOCKS.registerBlock("test_power_cell", TestPowerBlock::new, partProperties());
     public static final DeferredItem<BlockItem> TEST_POWER_ITEM = ITEMS.registerSimpleBlockItem(TEST_POWER);
     public static final DeferredItem<TunerItem> TUNER = ITEMS.registerItem("beam_tuner", TunerItem::new, new Item.Properties().stacksTo(1));
@@ -89,12 +93,16 @@ public class Beamworks {
     public static final Supplier<BlockEntityType<PartBlockEntity>> PART_ENTITY = BLOCK_ENTITIES.register("part",
             () -> BlockEntityType.Builder.of(PartBlockEntity::new, PARTS.stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
 
+    public static final Supplier<BlockEntityType<ConduitBlockEntity>> CONDUIT_ENTITY = BLOCK_ENTITIES.register("power_conduit",
+            () -> BlockEntityType.Builder.of(ConduitBlockEntity::new, CONDUIT.get()).build(null));
+
     public static final Supplier<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.beamworks"))
             .icon(() -> new ItemStack(CRYSTAL_EMITTER.get()))
             .displayItems((params, out) -> {
                 out.accept(TUNER.get());
                 PARTS.forEach(b -> out.accept(b.get()));
+                out.accept(CONDUIT.get());
                 out.accept(PLASMA_BUCKET.get());
                 out.accept(TEST_POWER.get());
             })
@@ -117,6 +125,7 @@ public class Beamworks {
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, PART_ENTITY.get(),
                 (part, side) -> part.kind().energyCapacity > 0 ? part.energy() : null);
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, CONDUIT_ENTITY.get(), ConduitBlockEntity::side);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, PART_ENTITY.get(), (part, side) -> part.tank());
     }
 

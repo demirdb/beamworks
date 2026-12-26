@@ -17,6 +17,7 @@
   "block.beamworks.gate_mirror": "Gate Mirror",
   "block.beamworks.water_jacket": "Water Jacket",
   "block.beamworks.cooling_fan": "Cooling Fan",
+  "block.beamworks.power_conduit": "Power Conduit",
   "block.beamworks.test_power_cell": "Test Power Cell (Creative)",
   "item.beamworks.plasma_gas_bucket": "Plasma Gas Bucket",
   "fluid_type.beamworks.plasma_gas": "Plasma Gas",

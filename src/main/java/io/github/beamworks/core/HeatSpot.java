@@ -11,9 +11,9 @@ public final class HeatSpot {
         lastTick = now;
     }
 
-    /** FE needed to melt a block of this hardness. Stone is 8,000 and obsidian about 200,000. */
+    /** FE needed to melt a block of this hardness. Stone is about 9,000 and obsidian 1.2 million. */
     public static double energyToMelt(double hardness) {
-        return 4000 * (hardness + 0.5);
+        return 4000 * (hardness + 0.5) * (1 + hardness / 10);
     }
 
     /**

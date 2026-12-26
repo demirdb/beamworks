@@ -10,6 +10,10 @@ public final class Optics {
     public static final int[] RELEASE_TICKS = {5, 1, 20};
     /** Share of each turn that the shutter lets the beam through. */
     public static final int[] SHUTTER_OPEN_PERCENT = {50, 25, 10, 75};
+    /** At 2.6, a basic gun can just crack stone. TNT is size 4. */
+    private static final double BLAST_SCALE = 2.6;
+    /** Wasted energy heats emitters by this much extra. */
+    public static final double EMITTER_HEAT = 1.5;
     private static final double SHARPNESS_LIMIT = 0.002;
 
     private Optics() {}
@@ -74,7 +78,7 @@ public final class Optics {
         double charge = Math.min(1, (gap - 1) / 20.0);
         double spread = Math.min(2, beam.radius() / 0.2);
         double energy = beam.power() * beam.type().blast * beam.boost() * spread * charge;
-        return (float) (1.2 * Math.cbrt(energy / 1000));
+        return (float) (BLAST_SCALE * Math.cbrt(energy / 1000));
     }
 
     /** Beams landing together hit harder, and different types together hit harder still. */
@@ -84,6 +88,6 @@ public final class Optics {
 
     /** Explosion size of a part that fails while storing energy. */
     public static float blastSize(double storedFe) {
-        return storedFe < 500 ? 0 : (float) Math.min(6, 1 + Math.cbrt(storedFe / 1000));
+        return storedFe < 500 ? 0 : (float) Math.min(16, 1 + 1.6 * Math.cbrt(storedFe / 1000));
     }
 }

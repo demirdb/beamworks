@@ -37,6 +37,6 @@ public enum BeamType {
     /** There is no input limit, but pushing far more than the normal rate wastes more of it as heat. */
     public double efficiencyAt(double input) {
         if (this == SONIC) return efficiency;
-        return efficiency - 0.20 * Math.min(1, Math.max(0, input - inputRate) / 40_000.0);
+        return efficiency - 0.30 * Math.min(1, Math.max(0, input - inputRate) / 40_000.0);
     }
 }
