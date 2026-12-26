@@ -74,16 +74,32 @@ public final class Optics {
      * first, so steady beams explode once and chopped beams explode every pulse. Narrow beams drill instead.
      */
     public static float contactBlast(Beam beam, long gap) {
+        return contactBlast(beam, gap, 0, 0);
+    }
+
+    /**
+     * @param hot     0 to 1, how close the target is to melting from earlier beams. Up to four times the energy
+     * @param cracked 0 to 1, how far sonic beams have shaken it loose. Up to twice the energy
+     */
+    public static float contactBlast(Beam beam, long gap, double hot, double cracked) {
         if (gap < 2 || beam.radius() < 0.1) return 0;
         double charge = Math.min(1, (gap - 1) / 20.0);
         double spread = Math.min(2, beam.radius() / 0.2);
-        double energy = beam.power() * beam.type().blast * beam.boost() * spread * charge;
+        double energy = beam.power() * beam.type().blast * beam.boost() * spread * charge * (1 + 3 * hot) * (1 + cracked);
         return (float) (BLAST_SCALE * Math.cbrt(energy / 1000));
     }
 
     /** Beams landing together hit harder, and different types together hit harder still. */
     public static double combineBoost(int beams, int types) {
         return 1 + 0.15 * Math.max(0, beams - 1) + 0.25 * Math.max(0, types - 1);
+    }
+
+    /**
+     * Share of heat a thermal generator turns back into FE. Hotter is better, so the best machines run close to
+     * melting. Always well below what was wasted, so there is no free energy.
+     */
+    public static double generatorEfficiency(double temperature) {
+        return Math.min(0.45, Math.max(0, temperature - 50) / 1500);
     }
 
     /** Explosion size of a part that fails while storing energy. */

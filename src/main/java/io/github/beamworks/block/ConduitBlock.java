@@ -1,9 +1,13 @@
 package io.github.beamworks.block;
 
+import io.github.beamworks.Beamworks;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -11,10 +15,13 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -37,13 +44,13 @@ public class ConduitBlock extends Block implements EntityBlock {
         super(properties);
         BlockState state = defaultBlockState();
         for (BooleanProperty side : SIDES.values()) state = state.setValue(side, false);
-        registerDefaultState(state);
+        registerDefaultState(state.setValue(PartBlock.GLOW, 0));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(BlockStateProperties.NORTH, BlockStateProperties.SOUTH, BlockStateProperties.WEST,
-                BlockStateProperties.EAST, BlockStateProperties.UP, BlockStateProperties.DOWN);
+                BlockStateProperties.EAST, BlockStateProperties.UP, BlockStateProperties.DOWN, PartBlock.GLOW);
     }
 
     private static boolean connects(LevelAccessor level, BlockPos pos, Direction dir) {
@@ -76,6 +83,22 @@ public class ConduitBlock extends Block implements EntityBlock {
             if (state.getValue(SIDES.get(dir))) shape = Shapes.or(shape, ARMS.get(dir));
         }
         return shape;
+    }
+
+    /** Empty hand: read the temperature. */
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!player.getMainHandItem().isEmpty()) return InteractionResult.PASS;
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof ConduitBlockEntity conduit) {
+            player.displayClientMessage(conduit.describe(), true);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        if (level.isClientSide || type != Beamworks.CONDUIT_ENTITY.get()) return null;
+        return (lvl, pos, st, be) -> ((ConduitBlockEntity) be).serverTick((ServerLevel) lvl);
     }
 
     @Override

@@ -79,12 +79,15 @@ public class Beamworks {
     public static final DeferredBlock<FinsBlock> WATER_JACKET = part("water_jacket", p -> new FinsBlock(PartKind.WATER_JACKET, p));
     public static final DeferredBlock<KineticFacingBlock> COOLING_FAN = part("cooling_fan", p -> new KineticFacingBlock(PartKind.COOLING_FAN, p));
 
+    public static final DeferredBlock<FinsBlock> THERMAL_GENERATOR = part("thermal_generator", p -> new FinsBlock(PartKind.THERMAL_GENERATOR, p));
+
     public static final DeferredHolder<FluidType, FluidType> PLASMA_TYPE = FLUID_TYPES.register("plasma_gas", () -> new FluidType(FluidType.Properties.create().lightLevel(10)));
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> PLASMA_GAS = FLUIDS.register("plasma_gas", () -> new BaseFlowingFluid.Source(plasmaProperties()));
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> PLASMA_FLOWING = FLUIDS.register("flowing_plasma_gas", () -> new BaseFlowingFluid.Flowing(plasmaProperties()));
     public static final DeferredItem<BucketItem> PLASMA_BUCKET = ITEMS.registerItem("plasma_gas_bucket", p -> new BucketItem(plasmaFluid(), p), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1));
 
-    public static final DeferredBlock<ConduitBlock> CONDUIT = BLOCKS.registerBlock("power_conduit", ConduitBlock::new, partProperties());
+    public static final DeferredBlock<ConduitBlock> CONDUIT = BLOCKS.registerBlock("power_conduit", ConduitBlock::new,
+            partProperties().lightLevel(state -> state.getValue(PartBlock.GLOW) * 4));
     public static final DeferredItem<BlockItem> CONDUIT_ITEM = ITEMS.registerSimpleBlockItem(CONDUIT);
     public static final DeferredBlock<TestPowerBlock> TEST_POWER = BLOCKS.registerBlock("test_power_cell", TestPowerBlock::new, partProperties());
     public static final DeferredItem<BlockItem> TEST_POWER_ITEM = ITEMS.registerSimpleBlockItem(TEST_POWER);

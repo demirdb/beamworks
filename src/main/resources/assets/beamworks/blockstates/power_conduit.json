@@ -57,6 +57,30 @@
         "model": "beamworks:block/conduit_arm",
         "x": 90
       }
+    },
+    {
+      "when": {
+        "glow": "1"
+      },
+      "apply": {
+        "model": "beamworks:block/conduit_heat_1"
+      }
+    },
+    {
+      "when": {
+        "glow": "2"
+      },
+      "apply": {
+        "model": "beamworks:block/conduit_heat_2"
+      }
+    },
+    {
+      "when": {
+        "glow": "3"
+      },
+      "apply": {
+        "model": "beamworks:block/conduit_heat_3"
+      }
     }
   ]
 }

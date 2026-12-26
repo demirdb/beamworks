@@ -70,6 +70,17 @@ public abstract class PartBlock extends Block implements EntityBlock, IWrenchabl
         IBE.onRemove(state, level, pos, newState);
     }
 
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    /** Lets redstone react to heat and charge, for example opening a gate mirror just before something melts. */
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof PartBlockEntity part ? part.signal() : 0;
+    }
+
     /** Dye an emitter to change its beam colour. Buckets fill parts that have a tank. */
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {

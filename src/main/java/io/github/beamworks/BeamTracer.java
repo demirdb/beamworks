@@ -102,14 +102,16 @@ public final class BeamTracer {
 
         double end = hitPart != null ? length : hitPos != null ? length - 0.5 : length;
         touched = null;
+        BlockPos touchedBlock = null;
         transmission *= hitEntities(leg, end);
         draw(leg, end);
         if (touched == null && hitPos != null) {
             // Just in front of the block, so the explosion is not swallowed by it.
             touched = Vec3.atCenterOf(leg.from).add(Vec3.atLowerCornerOf(leg.dir.getNormal()).scale(end - 0.1));
+            touchedBlock = hitPos;
             touchedBeam = leg.beam.advance(end).withPower(leg.beam.advance(end).power() * transmission);
         }
-        if (touched != null) BeamEffects.contact(level, leg.from, leg.dir, touched, touchedBeam);
+        if (touched != null) BeamEffects.contact(level, leg.from, leg.dir, touched, touchedBeam, touchedBlock);
 
         Beam arriving = leg.beam.advance(end);
         arriving = arriving.withPower(arriving.power() * transmission);

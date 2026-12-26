@@ -57,13 +57,22 @@ public final class BeamEffects {
     private BeamEffects() {}
 
     /** Explodes if this beam was not already touching something a moment ago. */
-    static void contact(ServerLevel level, BlockPos from, Direction dir, Vec3 point, Beam beam) {
+    static void contact(ServerLevel level, BlockPos from, Direction dir, Vec3 point, Beam beam, BlockPos hit) {
         long now = level.getGameTime();
         State state = state(level);
         Long last = state.contacts.put(new BeamEnd(from.immutable(), dir), now);
         long gap = last == null ? 100 : now - last - 1;
         if (!Config.CONTACT_BLASTS.get() || state.blasts >= 6) return;
-        float size = Math.min(Optics.contactBlast(beam, gap), Config.MAX_BLAST.get().floatValue());
+        double hot = 0, cracked = 0;
+        HeatSpot spot = hit == null ? null : state.spots.get(hit);
+        if (spot != null) {
+            // Blocks already heated or shaken by other beams blow up harder.
+            spot.cool(now);
+            float hardness = level.getBlockState(hit).getDestroySpeed(level, hit);
+            hot = hardness < 0 ? 0 : Math.min(1, spot.progress(hardness));
+            cracked = spot.cracked();
+        }
+        float size = Math.min(Optics.contactBlast(beam, gap, hot, cracked), Config.MAX_BLAST.get().floatValue());
         if (size < 0.5F) return;
         state.blasts++;
         level.explode(null, point.x, point.y, point.z, size,
@@ -122,8 +131,10 @@ public final class BeamEffects {
 
         State state = state(level);
         BlockPos key = pos.immutable();
-        double energy = state.spots.computeIfAbsent(key, p -> new HeatSpot(level.getGameTime())).hit(beam, level.getGameTime());
-        double progress = energy / HeatSpot.energyToMelt(hardness);
+        HeatSpot spot = state.spots.computeIfAbsent(key, p -> new HeatSpot(level.getGameTime()));
+        spot.hit(beam, level.getGameTime());
+        if (beam.type() == BeamType.SONIC) spot.shake(beam.power());
+        double progress = spot.progress(hardness);
         if (progress < 1) {
             level.destroyBlockProgress(crackId(key), key, (int) (progress * 10));
             return;
@@ -153,7 +164,7 @@ public final class BeamEffects {
             state.contacts.values().removeIf(last -> now - last > 100);
             for (Iterator<Map.Entry<BlockPos, HeatSpot>> it = state.spots.entrySet().iterator(); it.hasNext(); ) {
                 Map.Entry<BlockPos, HeatSpot> entry = it.next();
-                if (entry.getValue().cool(now) < 200) {
+                if (entry.getValue().cool(now) < 200 && entry.getValue().cracked() < 0.05) {
                     level.destroyBlockProgress(crackId(entry.getKey()), entry.getKey(), -1);
                     it.remove();
                 }

@@ -18,7 +18,8 @@ public enum PartKind {
     COMBINER        (120,           600,      0.06,     0.0005,       0,          1),
     GATE_MIRROR     (80,            500,      0.05,     0.0005,       0,          1),
     WATER_JACKET    (300,           1200,     0.12,     0.0005,       0,          1),
-    COOLING_FAN     (300,           900,      0.05,     0.0005,       0,          1);
+    COOLING_FAN     (300,           900,      0.05,     0.0005,       0,          1),
+    THERMAL_GENERATOR(300,          800,      0.12,     0.0005,       50_000,     1);
 
     public final double heatCapacity;
     public final double meltsAt;

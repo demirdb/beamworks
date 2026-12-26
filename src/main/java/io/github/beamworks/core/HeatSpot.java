@@ -4,6 +4,7 @@ package io.github.beamworks.core;
 public final class HeatSpot {
     private double energy;
     private double plume;
+    private double cracked;
     private long lastTick;
     private long lastHit = Long.MIN_VALUE;
 
@@ -30,10 +31,26 @@ public final class HeatSpot {
         return energy;
     }
 
+    /** Sonic beams shake a block loose. It fades within a few seconds. */
+    public void shake(double power) {
+        cracked += (1 - cracked) * Math.min(0.5, power / 20_000);
+    }
+
+    /** 0 to 1. Fully cracked blocks melt with 60% less energy and blow apart more easily. */
+    public double cracked() {
+        return cracked;
+    }
+
+    /** 0 = cold, 1 = melting. */
+    public double progress(double hardness) {
+        return energy / (energyToMelt(hardness) * (1 - 0.6 * cracked));
+    }
+
     public double cool(long now) {
         long dt = Math.max(0, now - lastTick);
         if (dt > 0) {
             energy *= Math.pow(0.995, dt);
+            cracked *= Math.pow(0.98, dt);
             long gap = lastHit == Long.MIN_VALUE ? dt : Math.max(0, Math.min(dt, now - lastHit - 1));
             plume *= Math.pow(0.6, gap);
             lastTick = now;

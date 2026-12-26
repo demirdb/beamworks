@@ -28,6 +28,7 @@ public class PartEnergy implements IEnergyStorage {
 
     @Override
     public int receiveEnergy(int amount, boolean simulate) {
+        if (part.kind() == PartKind.THERMAL_GENERATOR) return 0;
         if (part.kind() == PartKind.CAPACITOR && part.isDischarging() && !part.firesAnytime()) return 0;
         int taken = Math.max(0, Math.min(amount, capacity() - stored));
         if (!simulate && taken > 0) {
@@ -66,6 +67,6 @@ public class PartEnergy implements IEnergyStorage {
 
     @Override
     public boolean canReceive() {
-        return true;
+        return part.kind() != PartKind.THERMAL_GENERATOR;
     }
 }

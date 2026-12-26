@@ -33,6 +33,8 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
@@ -61,6 +63,7 @@ public class PartBlockEntity extends KineticBlockEntity {
     private int coolingFaces = 6;
     private boolean discharging;
     private boolean firing;
+    private int lastSignal;
     /** FE used by this emitter on the last tick it fired, for goggles. */
     private int lastInput;
     private long lastDrain = Long.MIN_VALUE / 2;
@@ -128,6 +131,10 @@ public class PartBlockEntity extends KineticBlockEntity {
         return heat / kind.meltsAt;
     }
 
+    public double temperature() {
+        return heat;
+    }
+
     public void addHeat(double fe) {
         heat += fe / kind.heatCapacity;
     }
@@ -153,6 +160,7 @@ public class PartBlockEntity extends KineticBlockEntity {
         if (kind == PartKind.COMBINER) tickCombiner(server, now);
         if (kind == PartKind.COOLING_FAN) tickFan(server);
         if (kind == PartKind.WATER_JACKET) tickJacket(server);
+        if (kind == PartKind.THERMAL_GENERATOR) tickGenerator(server);
         if (isRemoved()) return;
 
         tickHeat(now);
@@ -161,6 +169,7 @@ public class PartBlockEntity extends KineticBlockEntity {
             return;
         }
         if ((now + worldPosition.hashCode()) % 5 == 0) updateGlow();
+        updateSignal();
         if ((now + worldPosition.hashCode()) % 10 == 0) updateGoggles(now);
         if (heatRatio() > 0.7 && server.random.nextInt(4) == 0) {
             server.sendParticles(ParticleTypes.LARGE_SMOKE, worldPosition.getX() + 0.5, worldPosition.getY() + 1.0, worldPosition.getZ() + 0.5, 1, 0.2, 0.1, 0.2, 0.01);
@@ -279,6 +288,22 @@ public class PartBlockEntity extends KineticBlockEntity {
         }
     }
 
+    /** Turns heat drawn from touching parts into FE, and pushes it into conduits, cables or parts beside it. */
+    private void tickGenerator(ServerLevel server) {
+        if (heat > 50) {
+            double used = (heat - 50) * 0.04 * kind.heatCapacity;
+            energy.stored = (int) Math.min(energy.getMaxEnergyStored(), energy.stored + used * Optics.generatorEfficiency(heat));
+            heat -= used / kind.heatCapacity;
+        }
+        for (Direction dir : Direction.values()) {
+            if (energy.stored <= 0) return;
+            BlockPos p = worldPosition.relative(dir);
+            if (!server.isLoaded(p)) continue;
+            IEnergyStorage target = server.getCapability(Capabilities.EnergyStorage.BLOCK, p, dir.getOpposite());
+            if (target != null && target.canReceive()) energy.spend(target.receiveEnergy(energy.stored, false));
+        }
+    }
+
     /** Boils water once the jacket passes 100 degrees. */
     private void tickJacket(ServerLevel server) {
         if (heat <= 100 || tank.isEmpty()) return;
@@ -375,6 +400,19 @@ public class PartBlockEntity extends KineticBlockEntity {
         } else {
             server.playSound(null, worldPosition, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 0.4F, 1.8F);
         }
+    }
+
+    /** For comparators: charge for capacitors, heat for everything else. 15 means full, or about to melt. */
+    int signal() {
+        double ratio = kind == PartKind.CAPACITOR ? energy.stored / (double) energy.getMaxEnergyStored() : heatRatio();
+        return ratio <= 0.01 ? 0 : Math.min(15, 1 + (int) (ratio * 14));
+    }
+
+    private void updateSignal() {
+        int signal = signal();
+        if (signal == lastSignal) return;
+        lastSignal = signal;
+        level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
     }
 
     private void updateGlow() {
