@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "beamworks:block/test_power_cell"
+    }
+  }
+}

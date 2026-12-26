@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "RML"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:lever"
+    },
+    "M": {
+      "item": "beamworks:mirror"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "beamworks:gate_mirror",
+    "count": 1
+  }
+}

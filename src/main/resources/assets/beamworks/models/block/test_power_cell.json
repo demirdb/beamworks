@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "beamworks:block/dark_metal",
+    "cell": "beamworks:block/cell",
+    "dark_metal": "beamworks:block/dark_metal",
+    "hazard": "beamworks:block/hazard"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hazard"
+        },
+        "south": {
+          "texture": "#hazard"
+        },
+        "east": {
+          "texture": "#hazard"
+        },
+        "west": {
+          "texture": "#hazard"
+        },
+        "up": {
+          "texture": "#cell"
+        },
+        "down": {
+          "texture": "#dark_metal"
+        }
+      }
+    }
+  ]
+}

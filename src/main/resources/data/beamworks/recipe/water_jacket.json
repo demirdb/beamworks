@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "CTC",
+    "T T",
+    "CTC"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "T": {
+      "item": "create:fluid_pipe"
+    }
+  },
+  "result": {
+    "id": "beamworks:water_jacket",
+    "count": 1
+  }
+}

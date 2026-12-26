@@ -1,0 +1,82 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "axis": "x",
+        "flipped": "true"
+      },
+      "apply": {
+        "model": "beamworks:block/mirror_x_b"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "flipped": "false"
+      },
+      "apply": {
+        "model": "beamworks:block/mirror_x_a"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "flipped": "true"
+      },
+      "apply": {
+        "model": "beamworks:block/mirror_y_b"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "flipped": "false"
+      },
+      "apply": {
+        "model": "beamworks:block/mirror_y_a"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "flipped": "true"
+      },
+      "apply": {
+        "model": "beamworks:block/mirror_z_b"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "flipped": "false"
+      },
+      "apply": {
+        "model": "beamworks:block/mirror_z_a"
+      }
+    },
+    {
+      "when": {
+        "glow": "1"
+      },
+      "apply": {
+        "model": "beamworks:block/heat_1"
+      }
+    },
+    {
+      "when": {
+        "glow": "2"
+      },
+      "apply": {
+        "model": "beamworks:block/heat_2"
+      }
+    },
+    {
+      "when": {
+        "glow": "3"
+      },
+      "apply": {
+        "model": "beamworks:block/heat_3"
+      }
+    }
+  ]
+}

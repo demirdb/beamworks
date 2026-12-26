@@ -1,0 +1,17 @@
+{
+  "values": [
+    "minecraft:iron_block",
+    "minecraft:gold_block",
+    "minecraft:iron_bars",
+    "minecraft:chain",
+    "minecraft:lightning_rod",
+    "minecraft:iron_door",
+    "minecraft:iron_trapdoor",
+    {
+      "id": "#c:storage_blocks/copper",
+      "required": false
+    },
+    "minecraft:copper_block",
+    "minecraft:cut_copper"
+  ]
+}

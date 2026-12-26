@@ -1,0 +1,21 @@
+{
+  "values": [
+    "beamworks:crystal_emitter",
+    "beamworks:electric_emitter",
+    "beamworks:capacitor",
+    "beamworks:amplifier",
+    "beamworks:focusing_lens",
+    "beamworks:wide_lens",
+    "beamworks:mirror",
+    "beamworks:splitter_prism",
+    "beamworks:shutter_wheel",
+    "beamworks:cooling_fins",
+    "beamworks:plasma_emitter",
+    "beamworks:sonic_emitter",
+    "beamworks:combiner",
+    "beamworks:gate_mirror",
+    "beamworks:water_jacket",
+    "beamworks:cooling_fan",
+    "beamworks:test_power_cell"
+  ]
+}
