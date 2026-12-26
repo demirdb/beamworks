@@ -5,8 +5,6 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 
 /** FE input for a part. Cables can fill it but never drain it. */
 public class PartEnergy implements IEnergyStorage {
-    private static final int MAX_PER_TICK = 10_000_000;
-
     private final PartBlockEntity part;
     int stored;
 
@@ -15,15 +13,14 @@ public class PartEnergy implements IEnergyStorage {
     }
 
     /**
-     * A firing emitter takes whatever it is given and burns it the same tick. An idle one keeps only a little,
+     * A firing emitter takes what its current intake allows and burns it the same tick. An idle one keeps only a little,
      * so its buffer cannot be used as a free capacitor.
      */
     private int capacity() {
         PartKind kind = part.kind();
         if (!kind.isEmitter() || kind.energyCapacity == 0) return kind.energyCapacity;
         int limit = part.intakeLimit();
-        if (!part.isFiring()) return Math.min(kind.energyCapacity, limit);
-        return Math.min(MAX_PER_TICK, limit);
+        return part.isFiring() ? limit : Math.min(kind.energyCapacity, limit);
     }
 
     @Override

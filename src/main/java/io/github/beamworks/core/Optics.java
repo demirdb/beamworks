@@ -5,8 +5,22 @@ public final class Optics {
     /** Widest beam that fits through a part. Anything outside heats the frame. */
     public static final double APERTURE = 0.45;
     public static final int[] FOCAL_LENGTHS = {2, 4, 8, 16, 32};
-    /** Most FE per tick an emitter takes from cables. Capacitors are not limited by this. */
-    public static final int[] INTAKE_LIMITS = {Integer.MAX_VALUE, 10_000, 1_000, 0};
+    /** Most FE per tick an emitter takes from cables. Capacitors are not limited by this. Setting 0 is automatic. */
+    public static final int[] INTAKE_LIMITS = {Integer.MAX_VALUE, 10_000, 1_000, 0, Integer.MAX_VALUE};
+    /** What an emitter starts at. From there it builds up, so heat has time to reach the cooling. */
+    public static final double START_INTAKE = 2_000;
+    private static final double MAX_INTAKE = 10_000_000;
+
+    /** Intake builds up by 4% per tick. On automatic it settles where the cooling holds about 70% heat. */
+    public static double nextIntake(double intake, double heatRatio, boolean automatic) {
+        double change = 1.04;
+        if (automatic) {
+            if (heatRatio > 0.75) change = 0.9;
+            else if (heatRatio > 0.68) change = 0.995;
+            else if (heatRatio > 0.55) change = 1.005;
+        }
+        return Math.max(500, Math.min(MAX_INTAKE, intake * change));
+    }
     public static final int[] RELEASE_TICKS = {5, 1, 20};
     /** Share of each turn that the shutter lets the beam through. */
     public static final int[] SHUTTER_OPEN_PERCENT = {50, 25, 10, 75};

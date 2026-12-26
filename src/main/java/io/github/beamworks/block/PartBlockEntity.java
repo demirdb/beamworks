@@ -26,6 +26,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
@@ -33,6 +34,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -64,6 +66,8 @@ public class PartBlockEntity extends KineticBlockEntity {
     private boolean discharging;
     private boolean firing;
     private int lastSignal;
+    /** Most FE per tick this emitter takes right now. Builds up while firing. */
+    private double intake = Optics.START_INTAKE;
     /** FE used by this emitter on the last tick it fired, for goggles. */
     private int lastInput;
     private long lastDrain = Long.MIN_VALUE / 2;
@@ -170,7 +174,7 @@ public class PartBlockEntity extends KineticBlockEntity {
         }
         if ((now + worldPosition.hashCode()) % 5 == 0) updateGlow();
         updateSignal();
-        if ((now + worldPosition.hashCode()) % 10 == 0) updateGoggles(now);
+        if ((now + worldPosition.hashCode()) % 4 == 0) updateGoggles(now);
         if (heatRatio() > 0.7 && server.random.nextInt(4) == 0) {
             server.sendParticles(ParticleTypes.LARGE_SMOKE, worldPosition.getX() + 0.5, worldPosition.getY() + 1.0, worldPosition.getZ() + 0.5, 1, 0.2, 0.1, 0.2, 0.01);
         }
@@ -267,7 +271,7 @@ public class PartBlockEntity extends KineticBlockEntity {
     }
 
     int intakeLimit() {
-        return Optics.INTAKE_LIMITS[setting % 4];
+        return (int) Math.min(intake, Optics.INTAKE_LIMITS[setting % 5]);
     }
 
     boolean isFiring() {
@@ -304,13 +308,13 @@ public class PartBlockEntity extends KineticBlockEntity {
         }
     }
 
-    /** Boils water once the jacket passes 100 degrees. */
+    /** Warms up and carries off water above 40 degrees. Steam shows once it passes 100. */
     private void tickJacket(ServerLevel server) {
-        if (heat <= 100 || tank.isEmpty()) return;
-        double wanted = (heat - 100) * kind.heatCapacity * 0.5;
+        if (heat <= 40 || tank.isEmpty()) return;
+        double wanted = (heat - 40) * kind.heatCapacity * 0.5;
         int used = tank.drain((int) Math.ceil(wanted / FE_PER_MB), IFluidHandler.FluidAction.EXECUTE).getAmount();
         heat -= Math.min(wanted, used * FE_PER_MB) / kind.heatCapacity;
-        if (used > 0 && server.random.nextInt(6) == 0) {
+        if (used > 0 && heat > 100 && server.random.nextInt(6) == 0) {
             server.sendParticles(ParticleTypes.CLOUD, worldPosition.getX() + 0.5, worldPosition.getY() + 1.0, worldPosition.getZ() + 0.5, 2, 0.2, 0.1, 0.2, 0.03);
         }
     }
@@ -320,6 +324,7 @@ public class PartBlockEntity extends KineticBlockEntity {
         // Out of fuel counts as idle, so the emitter does not quietly store energy meanwhile.
         firing = server.hasNeighborSignal(worldPosition) && (kind != PartKind.PLASMA_EMITTER || !tank.isEmpty());
         if (firing) {
+            intake = Optics.nextIntake(intake, heatRatio(), setting % 5 == 0);
             BeamType type = switch (kind) {
                 case ELECTRIC_EMITTER -> BeamType.ELECTRIC;
                 case SONIC_EMITTER -> BeamType.SONIC;
@@ -355,6 +360,7 @@ public class PartBlockEntity extends KineticBlockEntity {
                 setChanged();
             }
         }
+        if (!firing) intake = Math.max(Optics.START_INTAKE, intake * 0.9);
         syncPath(server, now, path);
     }
 
@@ -427,6 +433,7 @@ public class PartBlockEntity extends KineticBlockEntity {
     /** Too hot. Stored energy decides whether this is a puddle or a crater. */
     private void fail(ServerLevel server) {
         // An emitter goes up with the energy that was running through it.
+        tellWhy(server);
         float blast = Optics.blastSize(kind.isEmitter() ? lastInput : energy.stored);
         energy.stored = 0;
         double x = worldPosition.getX() + 0.5, y = worldPosition.getY() + 0.5, z = worldPosition.getZ() + 0.5;
@@ -435,6 +442,17 @@ public class PartBlockEntity extends KineticBlockEntity {
         server.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 1.0F, 0.7F);
         if (blast > 0) {
             server.explode(null, x, y, z, blast, Config.EXPLOSIONS.get() ? Level.ExplosionInteraction.BLOCK : Level.ExplosionInteraction.NONE);
+        }
+    }
+
+    /** Tells nearby players what melted and why, because it is often too quick to see. */
+    private void tellWhy(ServerLevel server) {
+        Component name = getBlockState().getBlock().getName();
+        Component message = kind.isEmitter()
+                ? Component.translatable("beamworks.melted.emitter", name, (int) heat, (int) kind.meltsAt, lastInput)
+                : Component.translatable("beamworks.melted", name, (int) heat, (int) kind.meltsAt);
+        for (ServerPlayer player : server.players()) {
+            if (player.distanceToSqr(Vec3.atCenterOf(worldPosition)) < 48 * 48) player.displayClientMessage(message, false);
         }
     }
 
@@ -554,10 +572,11 @@ public class PartBlockEntity extends KineticBlockEntity {
     public Component describeSetting() {
         String key = "beamworks.setting." + kind.name().toLowerCase(Locale.ROOT);
         return switch (kind) {
-            case CRYSTAL_EMITTER, ELECTRIC_EMITTER, PLASMA_EMITTER -> switch (setting % 4) {
-                case 0 -> Component.translatable("beamworks.setting.emitter.unlimited");
+            case CRYSTAL_EMITTER, ELECTRIC_EMITTER, PLASMA_EMITTER -> switch (setting % 5) {
+                case 0 -> Component.translatable("beamworks.setting.emitter.automatic");
+                case 4 -> Component.translatable("beamworks.setting.emitter.unlimited");
                 case 3 -> Component.translatable("beamworks.setting.emitter.capacitors");
-                default -> Component.translatable("beamworks.setting.emitter", intakeLimit());
+                default -> Component.translatable("beamworks.setting.emitter", Optics.INTAKE_LIMITS[setting % 5]);
             };
             case CAPACITOR -> Component.translatable(setting >= 3 ? key + ".anytime" : key, Optics.RELEASE_TICKS[setting % 3]);
             case FOCUSING_LENS, WIDE_LENS -> Component.translatable(key, Optics.FOCAL_LENGTHS[setting % 5]);

@@ -3,8 +3,8 @@ package io.github.beamworks.core;
 /** Heat behaviour of every part. All values are deliberately in one table so they are easy to balance. */
 public enum PartKind {
     //               FE per degree  melts at  conducts  cooling/face  FE storage  settings
-    CRYSTAL_EMITTER (300,           900,      0.08,     0.0005,       2_000,      4),
-    ELECTRIC_EMITTER(300,           900,      0.08,     0.0005,       4_000,      4),
+    CRYSTAL_EMITTER (300,           900,      0.08,     0.0005,       2_000,      5),
+    ELECTRIC_EMITTER(300,           900,      0.08,     0.0005,       4_000,      5),
     CAPACITOR       (400,           400,      0.06,     0.0005,       100_000,    6),
     FOCUSING_LENS   (60,            600,      0.05,     0.0005,       0,          5),
     WIDE_LENS       (60,            600,      0.05,     0.0005,       0,          5),
@@ -12,8 +12,8 @@ public enum PartKind {
     PRISM           (60,            600,      0.05,     0.0005,       0,          1),
     SHUTTER         (150,           700,      0.08,     0.0008,       0,          8),
     AMPLIFIER       (300,           800,      0.08,     0.0005,       8_000,      1),
-    FINS            (300,           1200,     0.12,     0.0008,       0,          1),
-    PLASMA_EMITTER  (300,           900,      0.08,     0.0005,       2_000,      4),
+    FINS            (300,           1200,     0.12,     0.0016,       0,          1),
+    PLASMA_EMITTER  (300,           900,      0.08,     0.0005,       2_000,      5),
     SONIC_EMITTER   (300,           900,      0.08,     0.0008,       0,          1),
     COMBINER        (120,           600,      0.06,     0.0005,       0,          1),
     GATE_MIRROR     (80,            500,      0.05,     0.0005,       0,          1),

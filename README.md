@@ -57,7 +57,8 @@ In Survival, connect any generator that pushes FE to a line of **Power Conduits*
 
 - FE goes **into** a part and is used only there. Parts do not pass FE to each other, so each one that needs power must touch a conduit or cable.
 - **Power Conduits** join up by themselves and split power evenly between everything on the line. They heat up with the **square** of the flow: fine at 5,000 FE/t, very hot at 14,000, and they burn out and catch fire above that. Use two separate lines, or put fins or water jackets against the line.
-- An emitter has **no input limit**. It burns whatever you feed it, so a bigger power plant means a stronger steady beam. Above its normal rate (1,000 FE/t, or 2,000 for electric) it wastes more as heat, so cooling is the real limit. The tuner can cap how much it takes.
+- An emitter has **no input limit**. It burns whatever you feed it, so a bigger power plant means a stronger steady beam. Above its normal rate (1,000 FE/t, or 2,000 for electric) it wastes more as heat, so cooling is the real limit.
+- Emitters start at 2,000 FE/t and build up by 4% per tick. On **automatic** (the default) they stop where your cooling can hold about 70% heat, so better cooling directly means more power. **No limit** removes that safety. Capacitor shots skip both, so they can still melt an emitter.
 - A **capacitor** stores 100,000 FE for one big shot and charges as fast as you can feed it. Point its copper end into an emitter and give the emitter a redstone signal.
 - Capacitors pointing into other capacitors form a **bank** that fires together, up to 64 per emitter side. The one touching the emitter holds the settings.
 - The tuner sets how many ticks the shot takes (1, 5 or 20), and whether it waits until full or fires at any charge.
@@ -122,7 +123,7 @@ The front of a beam explodes when it lands on something it was not touching a mo
 | Shutter Wheel | Needs a shaft from the side (top or bottom for a flat beam). RPM sets how fast it chops, the tuner sets how long it stays open |
 | Cooling Fins | Pull heat from touching parts. Much stronger next to water |
 | Cooling Fan | Shaft in the back. Blows through five parts in a line, best over fins |
-| Water Jacket | Pipe water in. Boils it to hold touching parts near 100 degrees |
+| Water Jacket | Pipe water in. The water carries heat away from touching parts |
 | Plasma Emitter | FE plus 1 mB of fuel per 200 FE. Plasma gas gives explosions, lava gives a short hot cutting beam |
 | Sonic Emitter | No FE, power comes from RPM. Pushes mobs and breaks glass |
 | Thermal Generator | Makes FE from the heat of touching parts and pushes it into anything beside it |
