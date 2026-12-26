@@ -48,6 +48,13 @@ public class ConduitBlockEntity extends BlockEntity {
     private double flow;
 
     private List<Target> route;
+    /** Every conduit joined to this one, including itself. Found together with the route. */
+    private List<BlockPos> line = List.of();
+    /** Redstone touching this one conduit. */
+    private boolean signal;
+    private boolean signalRead;
+    private boolean lineSignal;
+    private long lineSignalTick = -1;
     private long routeExpires;
 
     public ConduitBlockEntity(BlockPos pos, BlockState state) {
@@ -68,6 +75,7 @@ public class ConduitBlockEntity extends BlockEntity {
         if (route != null && now < routeExpires) return route;
         List<Target> found = new ArrayList<>();
         List<BlockPos> line = new ArrayList<>(List.of(worldPosition));
+        this.line = line;
         Set<BlockPos> seen = new HashSet<>(line);
         Map<BlockPos, BlockPos> cameFrom = new HashMap<>();
         for (int i = 0; i < line.size(); i++) {
@@ -88,6 +96,31 @@ public class ConduitBlockEntity extends BlockEntity {
         }
         route = found;
         routeExpires = now + REFRESH_TICKS;
+        return found;
+    }
+
+    void readSignal() {
+        if (level != null && !level.isClientSide) signal = level.hasNeighborSignal(worldPosition);
+    }
+
+    /** True if redstone touches any conduit on this line. Worked out once per tick and shared along the line. */
+    boolean lineHasSignal() {
+        long now = level.getGameTime();
+        if (lineSignalTick == now) return lineSignal;
+        route();
+        boolean found = false;
+        for (BlockPos p : line) {
+            if (level.isLoaded(p) && level.getBlockEntity(p) instanceof ConduitBlockEntity conduit && conduit.signal) {
+                found = true;
+                break;
+            }
+        }
+        for (BlockPos p : line) {
+            if (level.isLoaded(p) && level.getBlockEntity(p) instanceof ConduitBlockEntity conduit) {
+                conduit.lineSignal = found;
+                conduit.lineSignalTick = now;
+            }
+        }
         return found;
     }
 
@@ -125,6 +158,10 @@ public class ConduitBlockEntity extends BlockEntity {
     private record Outlet(IEnergyStorage storage, Target target) {}
 
     void serverTick(ServerLevel server) {
+        if (!signalRead || server.getGameTime() % 20 == 0) {
+            signalRead = true;
+            readSignal();
+        }
         if (flow > 0) {
             double load = flow / 10_000;
             heat += HEAT_RATE * load * load;

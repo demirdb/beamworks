@@ -53,6 +53,17 @@ In Survival, connect any generator that pushes FE to a line of **Power Conduits*
 | Dye on an emitter | Changes the beam colour |
 | Bucket on a tank part | Fills it by hand |
 
+## Triggering
+
+An emitter fires when redstone reaches it in any of these ways, so a trigger never needs its own side:
+
+- directly, on the emitter itself
+- anywhere on a **Power Conduit** line touching it. One signal fires every emitter on that line together, on the same tick
+- on a capacitor that feeds it, or any other capacitor in that bank
+- on a cooling part touching it (fins, water jacket, fan or thermal generator)
+
+Emitters that should fire separately need separate conduit lines. Keep Redstone Links off the firing side, where the beam destroys them.
+
 ## How power works
 
 - FE goes **into** a part and is used only there. Parts do not pass FE to each other, so each one that needs power must touch a conduit or cable.

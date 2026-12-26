@@ -32,6 +32,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.Vec3;
@@ -65,6 +66,7 @@ public class PartBlockEntity extends KineticBlockEntity {
     private int coolingFaces = 6;
     private boolean discharging;
     private boolean firing;
+    private boolean triggered;
     private int lastSignal;
     /** Most FE per tick this emitter takes right now. Builds up while firing. */
     private double intake = Optics.START_INTAKE;
@@ -223,6 +225,37 @@ public class PartBlockEntity extends KineticBlockEntity {
         }
     }
 
+    /**
+     * An emitter fires when redstone reaches it directly, through a conduit line, through a capacitor bank that
+     * feeds it, or through a cooling part touching it. So a trigger never has to use up one of its sides.
+     */
+    private boolean isTriggered() {
+        if (level.hasNeighborSignal(worldPosition)) return true;
+        for (Direction dir : Direction.values()) {
+            BlockPos p = worldPosition.relative(dir);
+            if (!level.isLoaded(p)) continue;
+            BlockEntity next = level.getBlockEntity(p);
+            if (next instanceof ConduitBlockEntity conduit) {
+                if (conduit.lineHasSignal()) return true;
+            } else if (next instanceof PartBlockEntity part) {
+                switch (part.kind) {
+                    case FINS, WATER_JACKET, THERMAL_GENERATOR, COOLING_FAN -> {
+                        if (level.hasNeighborSignal(p)) return true;
+                    }
+                    case CAPACITOR -> {
+                        if (part.facing() == dir.getOpposite() && kind.energyCapacity > 0) {
+                            for (PartBlockEntity cap : part.bank()) {
+                                if (level.hasNeighborSignal(cap.worldPosition)) return true;
+                            }
+                        }
+                    }
+                    default -> { }
+                }
+            }
+        }
+        return false;
+    }
+
     /** This capacitor and every capacitor feeding it, directly or through others. */
     private List<PartBlockEntity> bank() {
         List<PartBlockEntity> bank = new ArrayList<>();
@@ -324,7 +357,8 @@ public class PartBlockEntity extends KineticBlockEntity {
     private void tickEmitter(ServerLevel server, long now) {
         int[] path = NO_BEAM;
         // Out of fuel counts as idle, so the emitter does not quietly store energy meanwhile.
-        firing = server.hasNeighborSignal(worldPosition) && (kind != PartKind.PLASMA_EMITTER || !tank.isEmpty());
+        triggered = isTriggered();
+        firing = triggered && (kind != PartKind.PLASMA_EMITTER || !tank.isEmpty());
         if (firing) {
             intake = Optics.nextIntake(intake, heatRatio(), setting % 5 == 0);
             BeamType type = switch (kind) {
@@ -557,7 +591,7 @@ public class PartBlockEntity extends KineticBlockEntity {
     /** Sends the numbers shown by goggles, but only when they changed. */
     private void updateGoggles(long now) {
         beamRecent = now - lastBeamTick < 60;
-        int state = Objects.hash((int) heat, kind.isEmitter() ? lastInput : energy.stored, tank == null ? 0 : tank.getFluidAmount(), setting,
+        int state = Objects.hash(triggered, (int) heat, kind.isEmitter() ? lastInput : energy.stored, tank == null ? 0 : tank.getFluidAmount(), setting,
                 beamRecent ? (int) beamPower : -1, beamRecent ? (int) (beamWidth * 100) : -1, beamRecent ? (int) (beamFocus * 10) : -1);
         if (state == shownState) return;
         shownState = state;
@@ -623,7 +657,7 @@ public class PartBlockEntity extends KineticBlockEntity {
                 lines.add(Component.translatable("beamworks.hint.capacitor.nothing").withStyle(ChatFormatting.RED));
             }
         } else if (kind.isEmitter()) {
-            if (!level.hasNeighborSignal(worldPosition)) {
+            if (!triggered) {
                 lines.add(Component.translatable("beamworks.hint.no_signal").withStyle(ChatFormatting.GOLD));
             }
             if (kind.energyCapacity == 0) return;
@@ -702,6 +736,7 @@ public class PartBlockEntity extends KineticBlockEntity {
             tag.putIntArray("Path", sentPath);
             tag.putBoolean("BeamRecent", beamRecent);
             tag.putInt("Input", lastInput);
+            tag.putBoolean("Triggered", triggered);
             tag.putDouble("BeamPower", beamPower);
             tag.putDouble("BeamWidth", beamWidth);
             tag.putDouble("BeamFocus", beamFocus);
@@ -720,6 +755,7 @@ public class PartBlockEntity extends KineticBlockEntity {
             readPath(tag.getIntArray("Path"));
             beamRecent = tag.getBoolean("BeamRecent");
             lastInput = tag.getInt("Input");
+            triggered = tag.getBoolean("Triggered");
             beamPower = tag.getDouble("BeamPower");
             beamWidth = tag.getDouble("BeamWidth");
             beamFocus = tag.getDouble("BeamFocus");

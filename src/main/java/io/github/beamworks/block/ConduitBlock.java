@@ -76,6 +76,12 @@ public class ConduitBlock extends Block implements EntityBlock {
         return state.setValue(SIDES.get(dir), connects(level, pos, dir));
     }
 
+    /** Conduits also carry the trigger: a signal anywhere on the line fires every emitter touching it. */
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos from, boolean moved) {
+        if (level.getBlockEntity(pos) instanceof ConduitBlockEntity conduit) conduit.readSignal();
+    }
+
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         VoxelShape shape = CORE;
